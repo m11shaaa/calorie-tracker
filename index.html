@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Трекер Калорій PRO</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/dexie.js"></script>
+</head>
+<body>
+
+    <header class="header-bar">
+        <div class="header-title" data-i18n="appTitle">🔥 Трекер</div>
+        <nav class="main-nav">
+            <a href="#calculator" data-i18n="navCalc">Норма</a>
+            <a href="#diary-section" data-i18n="navDiary">Щоденник</a>
+            <a href="#gallery" data-i18n="navGallery">Галерея</a>
+            <a href="#contact" data-i18n="navContact">Контакти</a>
+        </nav>
+        <div class="profile-selector">
+            <select id="profile-select" onchange="switchProfile()"></select>
+            <button class="btn-sm btn-outline" onclick="createNewProfile()" data-i18n="btnProfile">+ Профіль</button>
+            <button class="btn-icon" onclick="openModal('settings-modal')">⚙️</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="calculator" class="card">
+            <div id="calc-form-container">
+                <h2 data-i18n="titleGoal">Моя ціль та норма</h2>
+                <div class="form-grid">
+                    <div>
+                        <label data-i18n="lblGender">Стать</label>
+                        <select id="gender">
+                            <option value="male" data-i18n="optMale">Чоловіча</option>
+                            <option value="female" data-i18n="optFemale">Жіноча</option>
+                        </select>
+                    </div>
+                    <div><label data-i18n="lblWeight">Вага (кг)</label><input type="number" id="weight" value="80"></div>
+                    <div><label data-i18n="lblHeight">Зріст (см)</label><input type="number" id="height" value="180"></div>
+                    <div><label data-i18n="lblAge">Вік</label><input type="number" id="age" value="20"></div>
+                    <div>
+                        <label data-i18n="lblGoal">Мета</label>
+                        <select id="goal">
+                            <option value="maintain" data-i18n="optMaintain">Утримання</option>
+                            <option value="lose" data-i18n="optLose">Схуднення</option>
+                            <option value="gain" data-i18n="optGain">Набір маси</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn-full" onclick="calculateNorm()" data-i18n="btnCalc">Розрахувати норму</button>
+            </div>
+
+            <div id="calc-summary-container" class="hidden target-summary">
+                <div class="target-cals" id="display-cals">0 kcal</div>
+                <div class="target-macros" id="display-macros"></div>
+                <button class="btn-outline btn-sm" onclick="editNorm()" data-i18n="btnEditNorm">Змінити параметри</button>
+            </div>
+        </section>
+
+        <section id="diary-section" class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 data-i18n="titleDiary" style="margin: 0;">Щоденник</h2>
+                <div>
+                    <button id="btnDailyTip" class="btn-sm" style="background: var(--primary); color: #fff; border: none; font-weight: bold; margin-right: 5px;" data-i18n="btnDailyTip">💡 Порада дня</button>
+                    <button class="btn-danger btn-sm" onclick="clearCurrentDay()" data-i18n="btnClearDay">Очистити день</button>
+                </div>
+            </div>
+            <div class="tabs" id="days-tabs"></div>
+            <div id="day-summary"></div>
+            <div class="food-list" id="food-list"></div>
+        </section>
+
+        <section id="database" class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <h2 data-i18n="titleDB">База продуктів</h2>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn-outline btn-sm" style="border-radius: 20px;" onclick="openModal('create-dish-modal')" data-i18n="btnDish">🍲 Зібрати страву</button>
+                    <button class="btn-success btn-sm" style="border-radius: 20px;" onclick="openModal('add-product-modal')" data-i18n="btnProduct">+ Продукт</button>
+                </div>
+            </div>
+            <p style="font-size: 13px; color: var(--text-light); margin: 10px 0 15px;" data-i18n="txtTouch">Торкніться продукту, щоб додати у щоденник.</p>
+            <div class="products-grid" id="products-grid"></div>
+        </section>
+
+        <section id="gallery" class="card">
+            <h2 data-i18n="galleryTitle">Галерея здорового харчування</h2>
+            <p class="motivation-text" data-i18n="galleryMotivation">Здорове харчування — це інвестиція у своє тіло, яка повертається силою та енергією. Будуй найкращу версію себе щодня!</p>
+            
+            <div class="gallery-grid">
+                <img src="img/food1.jpg" alt="Їжа 1" class="gallery-img" onclick="openLightbox(this.src)">
+                <img src="img/food2.jpg" alt="Їжа 2" class="gallery-img" onclick="openLightbox(this.src)">
+                <img src="img/food3.jpg" alt="Їжа 3" class="gallery-img" onclick="openLightbox(this.src)">
+                <img src="img/food4.jpg" alt="Їжа 4" class="gallery-img" onclick="openLightbox(this.src)">
+            </div>
+        </section>
+
+        <section id="contact" class="card">
+            <h2 data-i18n="contactUsTitle">Зв'яжіться з нами</h2>
+            <form id="contactForm" onsubmit="submitForm(event)">
+                <div class="form-grid">
+                    <div><label data-i18n="formName">Ваше ім'я</label><input type="text" required></div>
+                    <div><label data-i18n="formEmail">Ваш Email</label><input type="email" required></div>
+                    <div style="grid-column: span 2;">
+                        <label data-i18n="formMsg">Повідомлення</label>
+                        <textarea required style="width: 100%; height: 100px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); resize: vertical;"></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn-full" data-i18n="formSubmit">Відправити повідомлення</button>
+            </form>
+        </section>
+    </main>
+
+    <div id="lightbox" class="lightbox-modal" onclick="closeLightbox()">
+        <span class="close-lightbox">&times;</span>
+        <img class="lightbox-content" id="lightbox-img">
+    </div>
+
+    <div class="modal" id="settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="margin: 0; font-size: 20px;" data-i18n="settingsTitle">Налаштування</h3>
+                <span class="close-modal" onclick="closeModal('settings-modal')">&times;</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <label style="margin: 0; font-size: 15px; font-weight: 600; color: var(--text);" data-i18n="themeDark">Темна тема</label>
+                <label class="switch"><input type="checkbox" id="theme-toggle" onchange="toggleTheme()"><span class="slider"></span></label>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <label style="margin: 0; font-size: 15px; font-weight: 600; color: var(--text);" data-i18n="lblLang">Мова</label>
+                <select id="lang-select" onchange="changeLang()" style="width: auto; padding: 6px 10px; font-size: 14px;">
+                    <option value="uk">Українська</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            <hr style="border: none; border-top: 1px solid var(--border); margin: 20px 0;">
+            <button class="btn-full btn-danger-fill" onclick="deleteCurrentProfile()" data-i18n="btnDelProfile">🗑 Видалити акаунт</button>
+        </div>
+    </div>
+
+    <div class="modal" id="add-product-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="margin: 0; font-size: 20px;" data-i18n="titleNewProd">Новий продукт</h3>
+                <span class="close-modal" onclick="closeModal('add-product-modal')">&times;</span>
+            </div>
+            <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                <div style="grid-column: span 2;"><label data-i18n="lblName">Назва</label><input type="text" id="new-name"></div>
+                <div><label>Kcal (100g)</label><input type="number" id="new-kcal"></div>
+                <div><label data-i18n="lblP">Білки</label><input type="number" id="new-p"></div>
+                <div><label data-i18n="lblF">Жири</label><input type="number" id="new-f"></div>
+                <div><label data-i18n="lblC">Вуглеводи</label><input type="number" id="new-c"></div>
+                <div style="grid-column: span 2;"><label data-i18n="lblPhoto">Фото</label><input type="file" id="new-img" accept="image/*" style="padding: 8px;"></div>
+            </div>
+            <button class="btn-full btn-success" onclick="saveNewProduct()" style="margin-top: 10px;" data-i18n="btnSaveProd">Зберегти</button>
+        </div>
+    </div>
+
+    <div class="modal" id="create-dish-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="margin: 0; font-size: 20px;" data-i18n="btnDish">Конструктор страви</h3>
+                <span class="close-modal" onclick="closeModal('create-dish-modal')">&times;</span>
+            </div>
+            <div style="margin-bottom: 15px;"><label data-i18n="lblName">Назва страви</label><input type="text" id="dish-name"></div>
+            <label data-i18n="lblAddIng">Додати інгредієнти:</label>
+            <div class="dish-ingredient-row">
+                <select id="dish-product-select"></select>
+                <input type="number" id="dish-product-weight" placeholder="100">
+                <button class="btn-outline btn-sm" onclick="addIngredientToDish()">+</button>
+            </div>
+            <div id="dish-ingredients-list" style="margin-top: 10px; font-size: 14px;"></div>
+            <div class="dish-summary" id="dish-calc-summary" data-i18n="txtAddIng">Додайте інгредієнти...</div>
+            <button class="btn-full btn-success" onclick="saveDish()" style="margin-top: 15px;" data-i18n="btnSaveProd">Зберегти як продукт</button>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
